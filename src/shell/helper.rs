@@ -26,16 +26,16 @@ fn split_idents_on_dot(line: &str) -> Option<(usize, Vec<String>)> {
                 if i != 0 && words.last().is_some_and(|s| s.is_empty()) {
                     return None;
                 }
-                reverse_string(words.last_mut().unwrap());
+                reverse_string(words.last_mut().expect("words list should not be empty when processing dot"));
                 if words.len() == 1 {
                     startpos = line.len() - i;
                 }
                 words.push(String::new());
             }
-            c if c.is_alphanumeric() || c == '_' => words.last_mut().unwrap().push(c),
+            c if c.is_alphanumeric() || c == '_' => words.last_mut().expect("words list should not be empty when processing alphanumeric character").push(c),
             _ => {
                 if words.len() == 1 {
-                    if words.last().unwrap().is_empty() {
+                    if words.last().expect("words list should not be empty when checking for empty word").is_empty() {
                         return None;
                     }
                     startpos = line.len() - i;
@@ -47,7 +47,7 @@ fn split_idents_on_dot(line: &str) -> Option<(usize, Vec<String>)> {
     if words == [String::new()] {
         return None;
     }
-    reverse_string(words.last_mut().unwrap());
+    reverse_string(words.last_mut().expect("words list should not be empty when reversing last word"));
     words.reverse();
 
     Some((startpos, words))
@@ -63,7 +63,7 @@ impl<'vm> ShellHelper<'vm> {
         words: &'w [String],
     ) -> Option<(&'w str, impl Iterator<Item = PyResult<PyStrRef>> + 'vm)> {
         // the very first word and then all the ones after the dot
-        let (first, rest) = words.split_first().unwrap();
+        let (first, rest) = words.split_first().expect("words list should not be empty when splitting for completions");
 
         let str_iter_method = |obj, name| {
             let iter = self.vm.call_special_method(obj, name, ())?;

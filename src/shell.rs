@@ -152,7 +152,7 @@ pub fn run_shell(vm: &VirtualMachine, scope: Scope) -> PyResult<()> {
                 #[cfg(debug_assertions)]
                 debug!("You entered {line:?}");
 
-                repl.add_history_entry(line.trim_end()).unwrap();
+                repl.add_history_entry(line.trim_end()).expect("history entry should be added successfully");
 
                 let empty_line_given = line.is_empty();
 
@@ -230,13 +230,13 @@ pub fn run_shell(vm: &VirtualMachine, scope: Scope) -> PyResult<()> {
 
         if let Err(exc) = result {
             if exc.fast_isinstance(vm.ctx.exceptions.system_exit) {
-                repl.save_history(&repl_history_path).unwrap();
+                repl.save_history(&repl_history_path).expect("history should be saved on system exit");
                 return Err(exc);
             }
             vm.print_exception(exc);
         }
     }
-    repl.save_history(&repl_history_path).unwrap();
+    repl.save_history(&repl_history_path).expect("history should be saved successfully");
 
     Ok(())
 }

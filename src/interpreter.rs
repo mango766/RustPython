@@ -32,7 +32,7 @@ impl InterpreterBuilderExt for InterpreterBuilder {
 fn set_frozen_stdlib_dir(vm: &mut crate::VirtualMachine) {
     use rustpython_vm::common::rc::PyRc;
 
-    let state = PyRc::get_mut(&mut vm.state).unwrap();
+    let state = PyRc::get_mut(&mut vm.state).expect("vm.state should be mutable when setting frozen stdlib");
     state.config.paths.stdlib_dir = Some(rustpython_pylib::LIB_PATH.to_owned());
 }
 
@@ -41,7 +41,7 @@ fn set_frozen_stdlib_dir(vm: &mut crate::VirtualMachine) {
 fn setup_dynamic_stdlib(vm: &mut crate::VirtualMachine) {
     use rustpython_vm::common::rc::PyRc;
 
-    let state = PyRc::get_mut(&mut vm.state).unwrap();
+    let state = PyRc::get_mut(&mut vm.state).expect("vm.state should be mutable when setting up dynamic stdlib");
     let paths = collect_stdlib_paths();
 
     // Set stdlib_dir to the first stdlib path if available
@@ -61,7 +61,7 @@ fn collect_stdlib_paths() -> Vec<String> {
     // BUILDTIME_RUSTPYTHONPATH should be set when distributing
     if let Some(paths) = option_env!("BUILDTIME_RUSTPYTHONPATH") {
         crate::settings::split_paths(paths)
-            .map(|path| path.into_os_string().into_string().unwrap())
+            .map(|path| path.into_os_string().into_string().expect("path should be valid UTF-8 string"))
             .collect()
     } else {
         #[cfg(feature = "rustpython-pylib")]

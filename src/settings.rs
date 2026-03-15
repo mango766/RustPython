@@ -305,7 +305,7 @@ pub fn parse_opts() -> Result<(Settings, RunMode), lexopt::Error> {
             "no_sig_int" => settings.install_signal_handlers = false,
             "no_debug_ranges" => settings.code_debug_ranges = false,
             "int_max_str_digits" => {
-                settings.int_max_str_digits = match value.unwrap().parse() {
+                settings.int_max_str_digits = match value.expect("int_max_str_digits value should be present").parse() {
                     Ok(digits) if digits == 0 || digits >= 640 => digits,
                     _ => {
                         error!(
